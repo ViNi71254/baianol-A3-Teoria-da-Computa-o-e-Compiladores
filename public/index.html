@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>baianol# Playground — Transpilador Soteropolitano para JavaScript</title>
+  <style>
+    :root {
+      --bg-app: #0b1120;
+      --bg-surface: #111a2e;
+      --bg-elevated: #17233d;
+      --bg-editor: #0d1526;
+      --border: #243352;
+      --border-strong: #334973;
+      --text-primary: #eef2ff;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-blue: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --warn: #eab308;
+      --font-ui: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-mono: 'Cascadia Code', 'Fira Code', 'Consolas', 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #0b1120;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title strong {
+      font-size: 14px;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-title span {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      color: var(--text-secondary);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--bg-elevated);
+      color: var(--accent-blue);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    select.example-select {
+      background: var(--bg-app);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      min-width: 250px;
+      max-width: 340px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select.example-select:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: #1f2f52;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 11.5px;
+      border-radius: 5px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .pane-left {
+      border-right: 1px solid var(--border);
+    }
+
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      min-height: 42px;
+    }
+
+    .pane-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-blue);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .pill-amber {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--accent);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .pill-ok {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .pill-err {
+      background: var(--danger-bg);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .pane-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .editor-wrap {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      background: var(--bg-editor);
+      position: relative;
+    }
+
+    .gutter {
+      width: 48px;
+      padding: 14px 10px 14px 6px;
+      background: #0a101f;
+      border-right: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      white-space: pre;
+    }
+
+    textarea.code-editor {
+      flex: 1;
+      background: transparent;
+      color: var(--text-primary);
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 10px;
+      min-height: 42px;
+      gap: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+
+    .error-banner {
+      display: none;
+      padding: 12px 16px;
+      background: var(--danger-bg);
+      border-bottom: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    .error-banner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-weight: 700;
+      color: #fca5a5;
+    }
+
+    .error-banner-msg {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      word-break: break-word;
+    }
+
+    .output-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      background: var(--bg-editor);
+      position: relative;
+    }
+
+    .panel {
+      display: none;
+      height: 100%;
+      flex-direction: column;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    .panel-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #0f182c;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .code-output {
+      flex: 1;
+      margin: 0;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    .console-list {
+      flex: 1;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+      overflow: auto;
+    }
+
+    .console-line {
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(36, 51, 82, 0.45);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .console-line.warn {
+      color: var(--warn);
+    }
+
+    .console-line.error {
+      color: #fca5a5;
+    }
+
+    .console-prefix {
+      color: var(--accent);
+      margin-right: 8px;
+      user-select: none;
+    }
+
+    .empty-state {
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 24px 16px;
+      text-align: center;
+    }
+
+    .tokens-wrap {
+      flex: 1;
+      overflow: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    table.data-table th {
+      position: sticky;
+      top: 0;
+      background: #0f182c;
+      color: var(--text-secondary);
+      text-align: left;
+      padding: 9px 12px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      z-index: 1;
+    }
+
+    table.data-table td {
+      padding: 7px 12px;
+      border-bottom: 1px solid rgba(36, 51, 82, 0.5);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      vertical-align: top;
+    }
+
+    table.data-table tr:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .tok-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .tok-kw { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .tok-id { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; }
+    .tok-str { background: rgba(34, 197, 94, 0.15); color: #86efac; }
+    .tok-num { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
+    .tok-op { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 16px;
+      background: #090f1d;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      margin-right: 6px;
+    }
+
+    .status-dot.err {
+      background: var(--danger);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(920px, 100%);
+      max-height: 85vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      font-size: 15px;
+    }
+
+    .modal-search {
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      background: #0f182c;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-search input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .modal-search input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .modal-body {
+      overflow: auto;
+      flex: 1;
+    }
+
+    .lex-insert {
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline dotted;
+    }
+
+    .lex-insert:hover {
+      color: var(--accent-hover);
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+      .pane-left {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">baianol#</div>
+        <div class="brand-title">
+          <strong>Playground IDE — Transpilador Soteropolitano</strong>
+          <span>Lexer &rarr; Parser (AST) &rarr; Gerador JS &rarr; Node.js</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="mode-switch" role="tablist">
+          <button id="btnModeBaianol" class="mode-btn active" type="button">baianol#</button>
+          <button id="btnModeBjson" class="mode-btn" type="button">BaianJSON</button>
+        </div>
+
+        <select id="exampleSelect" class="example-select" aria-label="Selecionar exemplo"></select>
+
+        <button id="btnTranspile" class="btn" type="button">Transpilar</button>
+        <button id="btnRun" class="btn btn-primary" type="button">&#9654; Executar</button>
+        <button id="btnLexemes" class="btn" type="button">Guia de Lexemas</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="pane pane-left">
+        <div class="pane-header">
+          <div class="pane-title">
+            <span id="editorTitle">Editor baianol#</span>
+            <span id="editorExtBadge" class="pill pill-amber">.baianol</span>
+          </div>
+          <div class="pane-actions">
+            <button id="btnRestore" class="btn btn-sm" type="button">Restaurar</button>
+            <button id="btnClear" class="btn btn-sm" type="button">Limpar</button>
+          </div>
+        </div>
+
+        <div class="editor-wrap">
+          <div id="gutter" class="gutter">1</div>
+          <textarea id="codeEditor" class="code-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+        </div>
+      </section>
+
+      <section class="pane pane-right">
+        <div class="tabs-bar">
+          <div id="tabsContainer" class="tabs"></div>
+          <span id="execMetricBadge" class="pill" style="display:none;"></span>
+        </div>
+
+        <div id="errorBanner" class="error-banner" role="alert">
+          <div class="error-banner-head">
+            <span id="errorType">Erro</span>
+            <span id="errorLoc"></span>
+          </div>
+          <div id="errorMsg" class="error-banner-msg"></div>
+        </div>
+
+        <div class="output-body">
+          <div id="panelConsole" class="panel active">
+            <div class="panel-toolbar">
+              <span id="consoleStatus">Pronto para executar no runtime Node.js (sandbox VM)</span>
+              <button id="btnClearConsole" class="btn btn-sm" type="button">Limpar Console</button>
+            </div>
+            <div id="consoleOutput" class="console-list">
+              <div class="empty-state">Clique em <strong>Executar</strong> ou pressione <strong>Ctrl + Enter</strong> para transpilar e rodar o código.</div>
+            </div>
+          </div>
+
+          <div id="panelJs" class="panel">
+            <div class="panel-toolbar">
+              <span id="jsToolbarLabel">Código JavaScript gerado pela AST</span>
+              <div class="pane-actions">
+                <button id="btnCopyCode" class="btn btn-sm" type="button">Copiar</button>
+                <button id="btnDownloadCode" class="btn btn-sm" type="button">Baixar</button>
+              </div>
+            </div>
+            <pre id="jsOutput" class="code-output"></pre>
+          </div>
+
+          <div id="panelTokens" class="panel">
+            <div class="panel-toolbar">
+              <span id="tokensToolbarLabel">Saída do Analisador Léxico</span>
+              <span id="tokensSummary">0 tokens</span>
+            </div>
+            <div class="tokens-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Tipo</th>
+                    <th>Valor</th>
+                    <th>Linha</th>
+                    <th>Coluna</th>
+                  </tr>
+                </thead>
+                <tbody id="tokensBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="panelAst" class="panel">
+            <div class="panel-toolbar">
+              <span>Árvore Sintática Abstrata (AST — Parser Descendente Recursivo)</span>
+              <button id="btnCopyAst" class="btn btn-sm" type="button">Copiar AST</button>
+            </div>
+            <pre id="astOutput" class="code-output"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <div class="status-group">
+        <span><span id="statusDot" class="status-dot"></span><span id="statusText">Servidor Node.js conectado</span></span>
+        <span id="cursorPos">Ln 1, Col 1</span>
+      </div>
+      <div class="status-group">
+        <span>Atalho: <strong>Ctrl + Enter</strong> para executar</span>
+        <span>UNIFACS &bull; A3 Teoria da Computação e Compiladores</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="lexModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lexModalTitle">
+      <div class="modal-header">
+        <h2 id="lexModalTitle">Guia Oficial de Lexemas — Dialeto Soteropolitano (24 termos)</h2>
+        <button id="btnCloseModal" class="btn btn-sm" type="button">Fechar</button>
+      </div>
+      <div class="modal-search">
+        <input id="lexSearch" type="text" placeholder="Filtrar por lexema, equivalente JS ou significado..." />
+        <span style="font-size:12px;color:var(--text-secondary);">Clique em um lexema para inserir no editor</span>
+      </div>
+      <div class="modal-body">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Lexema</th>
+              <th>Equivalente JS / JSON</th>
+              <th>Token</th>
+              <th>Significado (Dicionário Baianês)</th>
+              <th>Ref.</th>
+            </tr>
+          </thead>
+          <tbody id="lexTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        mode: 'baianol',
+        activeTab: 'console',
+        examples: { baianol: [], bjson: [] },
+        lexemes: [],
+        lastJs: '',
+        lastJson: '',
+        lastAst: '',
+        lastTokens: [],
+        currentExampleId: null
+      };
+
+      const el = {
+        btnModeBaianol: document.getElementById('btnModeBaianol'),
+        btnModeBjson: document.getElementById('btnModeBjson'),
+        exampleSelect: document.getElementById('exampleSelect'),
+        btnTranspile: document.getElementById('btnTranspile'),
+        btnRun: document.getElementById('btnRun'),
+        btnLexemes: document.getElementById('btnLexemes'),
+        btnRestore: document.getElementById('btnRestore'),
+        btnClear: document.getElementById('btnClear'),
+        editorTitle: document.getElementById('editorTitle'),
+        editorExtBadge: document.getElementById('editorExtBadge'),
+        gutter: document.getElementById('gutter'),
+        codeEditor: document.getElementById('codeEditor'),
+        tabsContainer: document.getElementById('tabsContainer'),
+        execMetricBadge: document.getElementById('execMetricBadge'),
+        errorBanner: document.getElementById('errorBanner'),
+        errorType: document.getElementById('errorType'),
+        errorLoc: document.getElementById('errorLoc'),
+        errorMsg: document.getElementById('errorMsg'),
+        panelConsole: document.getElementById('panelConsole'),
+        panelJs: document.getElementById('panelJs'),
+        panelTokens: document.getElementById('panelTokens'),
+        panelAst: document.getElementById('panelAst'),
+        consoleStatus: document.getElementById('consoleStatus'),
+        consoleOutput: document.getElementById('consoleOutput'),
+        btnClearConsole: document.getElementById('btnClearConsole'),
+        jsToolbarLabel: document.getElementById('jsToolbarLabel'),
+        jsOutput: document.getElementById('jsOutput'),
+        btnCopyCode: document.getElementById('btnCopyCode'),
+        btnDownloadCode: document.getElementById('btnDownloadCode'),
+        tokensToolbarLabel: document.getElementById('tokensToolbarLabel'),
+        tokensSummary: document.getElementById('tokensSummary'),
+        tokensBody: document.getElementById('tokensBody'),
+        astOutput: document.getElementById('astOutput'),
+        btnCopyAst: document.getElementById('btnCopyAst'),
+        statusDot: document.getElementById('statusDot'),
+        statusText: document.getElementById('statusText'),
+        cursorPos: document.getElementById('cursorPos'),
+        lexModal: document.getElementById('lexModal'),
+        btnCloseModal: document.getElementById('btnCloseModal'),
+        lexSearch: document.getElementById('lexSearch'),
+        lexTableBody: document.getElementById('lexTableBody')
+      };
+
+      const KEYWORD_TYPES = new Set([
+        'LET', 'CONST', 'FUNCTION', 'RETURN', 'IF', 'ELSE', 'WHILE', 'FOR',
+        'BREAK', 'CONTINUE', 'PRINT', 'TRUE', 'FALSE', 'NULL', 'AND', 'OR',
+        'NOT', 'TRY', 'CATCH', 'THROW', 'OBJECT_KW', 'ARRAY_KW', 'PARSE_JSON',
+        'STRINGIFY_JSON', 'PECA', 'RENCA', 'MASSA', 'CULHUDA', 'VAZIO'
+      ]);
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function setStatus(texto, isError) {
+        el.statusText.textContent = texto;
+        el.statusDot.classList.toggle('err', Boolean(isError));
+      }
+
+      function hideError() {
+        el.errorBanner.classList.remove('visible');
+      }
+
+      function showError(erro) {
+        el.errorType.textContent = erro.tipo || 'Erro';
+        if (erro.linha !== null && erro.linha !== undefined) {
+          const colTxt = erro.coluna !== null && erro.coluna !== undefined ? ', Coluna ' + erro.coluna : '';
+          el.errorLoc.textContent = 'Linha ' + erro.linha + colTxt;
+        } else {
+          el.errorLoc.textContent = '';
+        }
+        el.errorMsg.textContent = erro.mensagem || 'Erro desconhecido.';
+        el.errorBanner.classList.add('visible');
+        setStatus((erro.tipo || 'Erro') + ' detectado', true);
+      }
+
+      function setMetricBadge(texto, isError) {
+        if (!texto) {
+          el.execMetricBadge.style.display = 'none';
+          return;
+        }
+        el.execMetricBadge.style.display = 'inline-block';
+        el.execMetricBadge.textContent = texto;
+        el.execMetricBadge.className = 'pill ' + (isError ? 'pill-err' : 'pill-ok');
+      }
+
+      function updateLineNumbers() {
+        const lines = el.codeEditor.value.split('\n').length;
+        const nums = [];
+        for (let i = 1; i <= lines; i++) nums.push(i);
+        el.gutter.textContent = nums.join('\n');
+        el.gutter.scrollTop = el.codeEditor.scrollTop;
+      }
+
+      function updateCursorPosition() {
+        const pos = el.codeEditor.selectionStart || 0;
+        const before = el.codeEditor.value.slice(0, pos);
+        const parts = before.split('\n');
+        const ln = parts.length;
+        const col = parts[parts.length - 1].length + 1;
+        el.cursorPos.textContent = 'Ln ' + ln + ', Col ' + col;
+      }
+
+      function renderTabs() {
+        const tokenCount = state.lastTokens.length;
+        const tabs = state.mode === 'baianol'
+          ? [
+              { id: 'console', label: 'Console' },
+              { id: 'js', label: 'JavaScript Gerado' },
+              { id: 'tokens', label: 'Tokens (Lexer)', count: tokenCount },
+              { id: 'ast', label: 'AST (Parser)' }
+            ]
+          : [
+              { id: 'js', label: 'JSON Padrão (RFC 8259)' },
+              { id: 'tokens', label: 'Tokens (BaianJSON)', count: tokenCount }
+            ];
+
+        if (!tabs.some((t) => t.id === state.activeTab)) {
+          state.activeTab = tabs[0].id;
+        }
+
+        el.tabsContainer.innerHTML = tabs.map((t) => {
+          const activeClass = t.id === state.activeTab ? ' active' : '';
+          const badge = t.count !== undefined ? '<span class="tab-count">' + t.count + '</span>' : '';
+          return '<button class="tab-btn' + activeClass + '" data-tab="' + t.id + '" type="button">' + escapeHtml(t.label) + badge + '</button>';
+        }).join('');
+
+        el.tabsContainer.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.dataset.tab;
+            renderTabs();
+            showActivePanel();
+          });
+        });
+
+        showActivePanel();
+      }
+
+      function showActivePanel() {
+        el.panelConsole.classList.toggle('active', state.activeTab === 'console');
+        el.panelJs.classList.toggle('active', state.activeTab === 'js');
+        el.panelTokens.classList.toggle('active', state.activeTab === 'tokens');
+        el.panelAst.classList.toggle('active', state.activeTab === 'ast');
+      }
+
+      function tokenClass(tipo) {
+        if (KEYWORD_TYPES.has(tipo)) return 'tok-kw';
+        if (tipo === 'IDENTIFICADOR') return 'tok-id';
+        if (tipo === 'STRING') return 'tok-str';
+        if (tipo === 'NUMERO') return 'tok-num';
+        return 'tok-op';
+      }
+
+      function renderTokens(tokens) {
+        state.lastTokens = tokens || [];
+        el.tokensSummary.textContent = state.lastTokens.length + ' tokens';
+        if (state.lastTokens.length === 0) {
+          el.tokensBody.innerHTML = '<tr><td colspan="5" class="empty-state">Nenhum token gerado ainda.</td></tr>';
+          renderTabs();
+          return;
+        }
+
+        el.tokensBody.innerHTML = state.lastTokens.map((tok, idx) => {
+          const valExib = tok.valor === null || tok.valor === undefined ? '(EOF)' : JSON.stringify(tok.valor);
+          return '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td><span class="tok-badge ' + tokenClass(tok.tipo) + '">' + escapeHtml(tok.tipo) + '</span></td>' +
+            '<td>' + escapeHtml(valExib) + '</td>' +
+            '<td>' + escapeHtml(tok.linha) + '</td>' +
+            '<td>' + escapeHtml(tok.coluna) + '</td>' +
+          '</tr>';
+        }).join('');
+        renderTabs();
+      }
+
+      function renderConsole(saida, tempoMs) {
+        if (!saida || saida.length === 0) {
+          el.consoleOutput.innerHTML = '<div class="empty-state">Programa executado sem saída no console (nenhum <code>repare()</code> chamado).</div>';
+        } else {
+          el.consoleOutput.innerHTML = saida.map((item) => {
+            const cls = item.nivel === 'warn' ? ' warn' : (item.nivel === 'error' ? ' error' : '');
+            return '<div class="console-line' + cls + '"><span class="console-prefix">&gt;</span>' + escapeHtml(item.texto) + '</div>';
+          }).join('');
+        }
+        el.consoleStatus.textContent = 'Execução concluída (' + (saida ? saida.length : 0) + ' linha(s) em ' + tempoMs + ' ms)';
+      }
+
+      function populateExamplesSelect() {
+        const list = state.mode === 'baianol' ? state.examples.baianol : state.examples.bjson;
+        el.exampleSelect.innerHTML = list.map((item) => {
+          return '<option value="' + escapeHtml(item.id) + '">' + escapeHtml(item.titulo) + '</option>';
+        }).join('');
+
+        if (list.length > 0) {
+          loadExample(list[0].id);
+        } else {
+          el.codeEditor.value = '';
+          updateLineNumbers();
+        }
+      }
+
+      function loadExample(id) {
+        const list = state.mode === 'baianol' ? state.examples.baianol : state.examples.bjson;
+        const found = list.find((item) => item.id === id) || list[0];
+        if (!found) return;
+        state.currentExampleId = found.id;
+        el.exampleSelect.value = found.id;
+        el.codeEditor.value = found.codigo;
+        updateLineNumbers();
+        updateCursorPosition();
+        hideError();
+        if (state.mode === 'baianol') {
+          runCode();
+        } else {
+          convertBjson();
+        }
+      }
+
+      function switchMode(newMode) {
+        if (state.mode === newMode) return;
+        state.mode = newMode;
+        el.btnModeBaianol.classList.toggle('active', newMode === 'baianol');
+        el.btnModeBjson.classList.toggle('active', newMode === 'bjson');
+
+        if (newMode === 'baianol') {
+          el.editorTitle.textContent = 'Editor baianol#';
+          el.editorExtBadge.textContent = '.baianol';
+          el.btnTranspile.textContent = 'Transpilar';
+          el.btnRun.style.display = 'inline-flex';
+          el.jsToolbarLabel.textContent = 'Código JavaScript gerado pela AST';
+          el.tokensToolbarLabel.textContent = 'Saída do Analisador Léxico (baianol#)';
+          state.activeTab = 'console';
+        } else {
+          el.editorTitle.textContent = 'Editor BaianJSON';
+          el.editorExtBadge.textContent = '.bjson';
+          el.btnTranspile.textContent = 'Converter para JSON';
+          el.btnRun.style.display = 'none';
+          el.jsToolbarLabel.textContent = 'JSON Padrão (RFC 8259) validado';
+          el.tokensToolbarLabel.textContent = 'Saída do Analisador Léxico (BaianJSON)';
+          state.activeTab = 'js';
+        }
+
+        renderTabs();
+        populateExamplesSelect();
+      }
+
+      async function apiPost(url, payload) {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        return res.json();
+      }
+
+      async function transpileOnly() {
+        hideError();
+        const codigo = el.codeEditor.value;
+        setStatus('Transpilando...', false);
+        try {
+          const data = await apiPost('/api/transpilar', { codigo });
+          if (!data.ok) {
+            showError(data.erro);
+            setMetricBadge('Erro', true);
+            return;
+          }
+          state.lastJs = data.codigoJs;
+          state.lastAst = JSON.stringify(data.ast, null, 2);
+          el.jsOutput.textContent = state.lastJs;
+          el.astOutput.textContent = state.lastAst;
+          renderTokens(data.tokens);
+          if (state.activeTab === 'console') {
+            state.activeTab = 'js';
+            renderTabs();
+          }
+          setMetricBadge('Transpilado em ' + data.tempoMs + ' ms', false);
+          setStatus('Transpilação concluída com sucesso (' + data.tokens.length + ' tokens)', false);
+        } catch (err) {
+          showError({ tipo: 'ErroConexao', mensagem: err.message });
+        }
+      }
+
+      async function runCode() {
+        hideError();
+        const codigo = el.codeEditor.value;
+        setStatus('Transpilando e executando no Node.js...', false);
+        try {
+          const data = await apiPost('/api/executar', { codigo });
+          if (data.codigoJs !== undefined) {
+            state.lastJs = data.codigoJs;
+            el.jsOutput.textContent = state.lastJs;
+          }
+          if (data.ast !== undefined) {
+            state.lastAst = JSON.stringify(data.ast, null, 2);
+            el.astOutput.textContent = state.lastAst;
+          }
+          if (data.tokens !== undefined) {
+            renderTokens(data.tokens);
+          }
+
+          if (!data.ok) {
+            if (data.saida) {
+              renderConsole(data.saida, data.tempoExecucaoMs || 0);
+            }
+            showError(data.erro);
+            setMetricBadge(data.erro.tipo || 'Erro', true);
+            return;
+          }
+
+          renderConsole(data.saida, data.tempoExecucaoMs);
+          state.activeTab = 'console';
+          renderTabs();
+          setMetricBadge('OK • ' + data.tempoExecucaoMs + ' ms', false);
+          setStatus('Transpilado (' + data.tempoTranspilacaoMs + ' ms) e executado (' + data.tempoExecucaoMs + ' ms)', false);
+        } catch (err) {
+          showError({ tipo: 'ErroConexao', mensagem: err.message });
+        }
+      }
+
+      async function convertBjson() {
+        hideError();
+        const codigo = el.codeEditor.value;
+        setStatus('Convertendo BaianJSON...', false);
+        try {
+          const data = await apiPost('/api/bjson', { codigo });
+          if (!data.ok) {
+            showError(data.erro);
+            setMetricBadge('Erro BaianJSON', true);
+            return;
+          }
+          state.lastJson = data.jsonPadrao;
+          el.jsOutput.textContent = state.lastJson;
+          renderTokens(data.tokens);
+          state.activeTab = 'js';
+          renderTabs();
+          setMetricBadge('JSON Válido • ' + data.tempoMs + ' ms', false);
+          setStatus('BaianJSON convertido para JSON padrão RFC 8259 com sucesso', false);
+        } catch (err) {
+          showError({ tipo: 'ErroConexao', mensagem: err.message });
+        }
+      }
+
+      function renderLexemesTable(filtro) {
+        const q = (filtro || '').trim().toLowerCase();
+        const filtered = state.lexemes.filter((l) => {
+          if (!q) return true;
+          return (
+            l.lexema.toLowerCase().includes(q) ||
+            l.equivalente.toLowerCase().includes(q) ||
+            l.significado.toLowerCase().includes(q) ||
+            l.token.toLowerCase().includes(q)
+          );
+        });
+
+        el.lexTableBody.innerHTML = filtered.map((l) => {
+          return '<tr>' +
+            '<td><span class="lex-insert" data-lex="' + escapeHtml(l.lexema) + '">' + escapeHtml(l.lexema) + '</span></td>' +
+            '<td>' + escapeHtml(l.equivalente) + '</td>' +
+            '<td><span class="tok-badge tok-kw">' + escapeHtml(l.token) + '</span></td>' +
+            '<td style="font-family:var(--font-ui);">' + escapeHtml(l.significado) + '</td>' +
+            '<td>' + escapeHtml(l.pagina) + '</td>' +
+          '</tr>';
+        }).join('');
+
+        el.lexTableBody.querySelectorAll('.lex-insert').forEach((span) => {
+          span.addEventListener('click', () => {
+            insertAtCursor(span.dataset.lex);
+            closeModal();
+          });
+        });
+      }
+
+      function insertAtCursor(texto) {
+        const start = el.codeEditor.selectionStart;
+        const end = el.codeEditor.selectionEnd;
+        const atual = el.codeEditor.value;
+        el.codeEditor.value = atual.slice(0, start) + texto + atual.slice(end);
+        el.codeEditor.selectionStart = el.codeEditor.selectionEnd = start + texto.length;
+        el.codeEditor.focus();
+        updateLineNumbers();
+        updateCursorPosition();
+      }
+
+      function openModal() {
+        el.lexModal.classList.add('open');
+        el.lexModal.setAttribute('aria-hidden', 'false');
+        el.lexSearch.value = '';
+        renderLexemesTable('');
+        el.lexSearch.focus();
+      }
+
+      function closeModal() {
+        el.lexModal.classList.remove('open');
+        el.lexModal.setAttribute('aria-hidden', 'true');
+      }
+
+      async function copyText(texto, btn) {
+        if (!texto) return;
+        try {
+          await navigator.clipboard.writeText(texto);
+          const orig = btn.textContent;
+          btn.textContent = 'Copiado!';
+          setTimeout(() => { btn.textContent = orig; }, 1200);
+        } catch (_err) {
+          setStatus('Não foi possível copiar para a área de transferência.', true);
+        }
+      }
+
+      function downloadFile(conteudo, nomeArquivo, mime) {
+        if (!conteudo) return;
+        const blob = new Blob([conteudo], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = nomeArquivo;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      // Event Listeners
+      el.btnModeBaianol.addEventListener('click', () => switchMode('baianol'));
+      el.btnModeBjson.addEventListener('click', () => switchMode('bjson'));
+      el.exampleSelect.addEventListener('change', (e) => loadExample(e.target.value));
+
+      el.btnTranspile.addEventListener('click', () => {
+        if (state.mode === 'baianol') transpileOnly();
+        else convertBjson();
+      });
+
+      el.btnRun.addEventListener('click', () => {
+        if (state.mode === 'baianol') runCode();
+        else convertBjson();
+      });
+
+      el.btnRestore.addEventListener('click', () => {
+        if (state.currentExampleId) loadExample(state.currentExampleId);
+      });
+
+      el.btnClear.addEventListener('click', () => {
+        el.codeEditor.value = '';
+        updateLineNumbers();
+        updateCursorPosition();
+        hideError();
+        el.codeEditor.focus();
+      });
+
+      el.btnClearConsole.addEventListener('click', () => {
+        el.consoleOutput.innerHTML = '<div class="empty-state">Console limpo.</div>';
+        el.consoleStatus.textContent = 'Console limpo';
+      });
+
+      el.btnCopyCode.addEventListener('click', () => {
+        const txt = state.mode === 'baianol' ? state.lastJs : state.lastJson;
+        copyText(txt, el.btnCopyCode);
+      });
+
+      el.btnDownloadCode.addEventListener('click', () => {
+        if (state.mode === 'baianol') {
+          const base = (state.currentExampleId || 'programa').replace(/\.baianol$/, '');
+          downloadFile(state.lastJs, base + '.js', 'application/javascript;charset=utf-8');
+        } else {
+          const base = (state.currentExampleId || 'dados').replace(/\.bjson$/, '');
+          downloadFile(state.lastJson, base + '.json', 'application/json;charset=utf-8');
+        }
+      });
+
+      el.btnCopyAst.addEventListener('click', () => copyText(state.lastAst, el.btnCopyAst));
+
+      el.btnLexemes.addEventListener('click', openModal);
+      el.btnCloseModal.addEventListener('click', closeModal);
+      el.lexModal.addEventListener('click', (e) => {
+        if (e.target === el.lexModal) closeModal();
+      });
+      el.lexSearch.addEventListener('input', (e) => renderLexemesTable(e.target.value));
+
+      el.codeEditor.addEventListener('input', () => {
+        updateLineNumbers();
+        updateCursorPosition();
+      });
+      el.codeEditor.addEventListener('scroll', () => {
+        el.gutter.scrollTop = el.codeEditor.scrollTop;
+      });
+      el.codeEditor.addEventListener('click', updateCursorPosition);
+      el.codeEditor.addEventListener('keyup', updateCursorPosition);
+      el.codeEditor.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          insertAtCursor('  ');
+        } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          if (state.mode === 'baianol') runCode();
+          else convertBjson();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && el.lexModal.classList.contains('open')) {
+          closeModal();
+        }
+      });
+
+      async function inicializar() {
+        renderTabs();
+        try {
+          const [exRes, lexRes] = await Promise.all([
+            fetch('/api/exemplos').then((r) => r.json()),
+            fetch('/api/lexemas').then((r) => r.json())
+          ]);
+          if (exRes.ok) {
+            state.examples.baianol = exRes.baianol || [];
+            state.examples.bjson = exRes.bjson || [];
+          }
+          if (lexRes.ok) {
+            state.lexemes = lexRes.lexemas || [];
+          }
+          populateExamplesSelect();
+        } catch (err) {
+          showError({ tipo: 'ErroInicializacao', mensagem: 'Falha ao conectar ao servidor Node.js: ' + err.message });
+        }
+      }
+
+      inicializar();
+    })();
+  </script>
+</body>
+</html>

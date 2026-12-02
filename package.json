@@ -1,0 +1,29 @@
+{
+  "name": "baianol-sharp",
+  "version": "1.0.0",
+  "description": "Transpilador da linguagem baianol# (dialeto soteropolitano) e subdialeto BaianJSON para JavaScript (Node.js)",
+  "main": "src/transpiler.js",
+  "bin": {
+    "baianol": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "playground": "node src/server.js",
+    "test": "node tests/run_tests.js",
+    "build:examples": "node src/cli.js --all-examples",
+    "run:ex1": "node src/cli.js examples/01_media_aluno.baianol --run",
+    "run:ex2": "node src/cli.js examples/02_barraca_acaraje.baianol --run",
+    "run:ex3": "node src/cli.js examples/03_catalogo_salvador.baianol --run",
+    "json:example": "node src/cli.js --json examples/dados_salvador.bjson -o output/dados_salvador.json"
+  },
+  "keywords": [
+    "compiladores",
+    "transpilador",
+    "baianol#",
+    "javascript",
+    "nodejs",
+    "baianes",
+    "json"
+  ],
+  "license": "MIT"
+}

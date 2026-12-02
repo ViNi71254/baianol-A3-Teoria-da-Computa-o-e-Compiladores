@@ -1,0 +1,34 @@
+// Programa 3: Guia Cultural de Salvador com Subdialeto BaianJSON
+// Demonstra: assuntar (parse de BaianJSON), enrolar (JSON.stringify),
+// peca (objeto), renca (array), massa/culhuda/vazio, baba e arrodear
+
+zorra dadosBrutos = "peca { \"cidade\": \"Salvador\", \"estado\": \"BA\", \"ativo\": massa, \"pontos\": renca [ peca { \"nome\": \"Farol da Barra\", \"aberto\": massa, \"entrada\": 15, \"observacao\": vazio }, peca { \"nome\": \"Pelourinho\", \"aberto\": massa, \"entrada\": 0, \"observacao\": \"Centro Histórico\" }, peca { \"nome\": \"Forte São Marcelo\", \"aberto\": culhuda, \"entrada\": 20, \"observacao\": \"Em manutenção\" } ] }";
+
+zorra catalogo = assuntar(dadosBrutos);
+
+baba filtrarAbertos(listaPontos) {
+  zorra abertos = renca [];
+  arrodear (zorra i = 0; i < listaPontos.length; i++) {
+    zorra local = listaPontos[i];
+    oxe (local.aberto == massa) {
+      abertos.push(peca {
+        destino: local.nome,
+        gratuito: local.entrada == 0,
+        taxa: local.entrada
+      });
+    }
+  }
+  resultado abertos;
+}
+
+zorra destinosAbertos = filtrarAbertos(catalogo.pontos);
+
+zorra resumo = peca {
+  cidade: catalogo.cidade,
+  uf: catalogo.estado,
+  totalAbertos: destinosAbertos.length,
+  roteiro: destinosAbertos
+};
+
+repare("=== Guia Soteropolitano (BaianJSON -> JSON) ===");
+repare(enrolar(resumo, vazio, 2));

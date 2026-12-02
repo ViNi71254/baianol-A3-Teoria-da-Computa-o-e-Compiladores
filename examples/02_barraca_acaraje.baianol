@@ -1,0 +1,66 @@
+// Programa 2: Caixa da Barraca de Acarajé no Rio Vermelho
+// Demonstra: baba (function), resultado (return), arrodear (for), rame_rame (while),
+// morreu_ai (break), siga_certo (continue), renca (array), peca (object),
+// armengue/esparro/rumar (try/catch/throw) e vazio (null)
+
+rebocado PRECO_ACARAJE = 14.0;
+rebocado ADICIONAL_CAMARAO = 4.5;
+
+baba calcularTotalPedido(pedidos, limiteItens) {
+  oxe (la_ele pedidos possa_ser pedidos.length == 0) {
+    rumar "Pedido vazio! Não tem como fritar acarajé sem pedido.";
+  }
+
+  zorra total = 0;
+  zorra processados = 0;
+
+  arrodear (zorra i = 0; i < pedidos.length; i++) {
+    zorra item = pedidos[i];
+
+    // Ignora itens cancelados (vazio -> null)
+    oxe (item == vazio) {
+      siga_certo;
+    }
+
+    // Limite máximo por comanda
+    oxe (processados >= limiteItens) {
+      repare("Limite da chapa atingido! Morreu aí por enquanto.");
+      morreu_ai;
+    }
+
+    zorra valorItem = PRECO_ACARAJE;
+    oxe (item.comCamarao) {
+      valorItem += ADICIONAL_CAMARAO;
+    }
+
+    total += valorItem * item.quantidade;
+    processados++;
+  }
+
+  resultado total;
+}
+
+zorra comanda = renca [
+  peca { cliente: "Lucas", quantidade: 2, comCamarao: massa },
+  vazio,
+  peca { cliente: "Raí", quantidade: 1, comCamarao: culhuda },
+  peca { cliente: "Witan", quantidade: 3, comCamarao: massa }
+];
+
+armengue {
+  zorra valorConta = calcularTotalPedido(comanda, 3);
+  repare("=== Barraca de Acarajé - Rio Vermelho ===");
+  repare("Total da comanda: R$", valorConta.toFixed(2));
+
+  // Simulação de fila de pagamento usando rame_rame (while)
+  zorra parcelasRestantes = 3;
+  zorra valorParcela = valorConta / parcelasRestantes;
+
+  rame_rame (parcelasRestantes > 0) {
+    repare("Recebendo parcela restante nº", parcelasRestantes, "- R$", valorParcela.toFixed(2));
+    parcelasRestantes--;
+  }
+  repare("Conta quitada com sucesso!");
+} esparro (erro) {
+  repare("Deu esparro no atendimento:", erro);
+}

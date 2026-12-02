@@ -1,0 +1,28 @@
+{
+  "cidade": "Salvador",
+  "estado": "Bahia",
+  "dialeto": "Soteropolitano",
+  "ehCapital": true,
+  "temNeve": false,
+  "patrocinador": null,
+  "pontosTuristicos": [
+    {
+      "nome": "Farol da Barra",
+      "bairro": "Barra",
+      "aberto": true,
+      "nota": 4.9
+    },
+    {
+      "nome": "Elevador Lacerda",
+      "bairro": "Comércio",
+      "aberto": true,
+      "nota": 4.8
+    },
+    {
+      "nome": "Forte de São Marcelo",
+      "bairro": "Baía de Todos-os-Santos",
+      "aberto": false,
+      "nota": 4.7
+    }
+  ]
+}

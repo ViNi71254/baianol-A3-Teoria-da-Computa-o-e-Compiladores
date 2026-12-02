@@ -1,0 +1,29 @@
+// Arquivo de dados no subdialeto BaianJSON (.bjson)
+peca {
+  "cidade": "Salvador",
+  "estado": "Bahia",
+  "dialeto": "Soteropolitano",
+  "ehCapital": massa,
+  "temNeve": culhuda,
+  "patrocinador": vazio,
+  "pontosTuristicos": renca [
+    peca {
+      "nome": "Farol da Barra",
+      "bairro": "Barra",
+      "aberto": massa,
+      "nota": 4.9
+    },
+    peca {
+      "nome": "Elevador Lacerda",
+      "bairro": "Comércio",
+      "aberto": massa,
+      "nota": 4.8
+    },
+    peca {
+      "nome": "Forte de São Marcelo",
+      "bairro": "Baía de Todos-os-Santos",
+      "aberto": culhuda,
+      "nota": 4.7
+    }
+  ]
+}

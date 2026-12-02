@@ -1,0 +1,28 @@
+// Programa 1: Avaliação Acadêmica no Dialeto Soteropolitano
+// Demonstra: zorra (let), rebocado (const), oxe/aonde (if/else),
+// operadores lógicos (mais, possa_ser, la_ele), booleanos (massa/culhuda) e repare (console.log)
+
+rebocado MEDIA_MINIMA = 7.0;
+rebocado FREQUENCIA_MINIMA = 75;
+
+zorra nomeEstudante = "Vinicius";
+zorra notaA1 = 7.5;
+zorra notaA2 = 8.0;
+zorra notaA3 = 9.0;
+zorra frequencia = 88;
+zorra entregouTrabalho = massa;
+zorra estaSuspenso = culhuda;
+
+zorra mediaFinal = (notaA1 + notaA2 + notaA3) / 3;
+
+repare("=== Boletim em baianol# ===");
+repare("Estudante:", nomeEstudante);
+repare("Média Final:", mediaFinal.toFixed(2));
+
+oxe (mediaFinal >= MEDIA_MINIMA mais frequencia >= FREQUENCIA_MINIMA mais la_ele estaSuspenso) {
+  repare("Situação: Aprovado! Tá massa demais, pivete!");
+} aonde oxe (mediaFinal >= 5.0 possa_ser entregouTrabalho) {
+  repare("Situação: Recuperação — bora assuntar para passar na final!");
+} aonde {
+  repare("Situação: Reprovado — aí fedeu, precisa estudar mais no próximo semestre.");
+}
